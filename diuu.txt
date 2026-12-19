@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Cyber Security Systems</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+<style>
+*{box-sizing:border-box;font-family:'Segoe UI';margin:0;padding:0}
+
+body{
+background:linear-gradient(rgba(15,32,39,0.9),rgba(15,32,39,0.95)),
+url("https://images.unsplash.com/photo-1550751827-4bd374c3f58b") center/cover;
+min-height:100vh;
+color:white;
+}
+
+.container{
+max-width:520px;
+margin:10px auto;
+background:#16263c;
+padding:30px;
+border-radius:15px;
+box-shadow:0 0 30px rgba(0,229,255,0.4);
+}
+
+h2{text-align:center;color:#00e5ff;margin-bottom:20px;}
+
+input,button{
+width:100%;
+padding:12px;
+border:none;
+border-radius:8px;
+margin-bottom:15px;
+}
+
+button{
+background:#00bcd4;
+color:white;
+font-size:16px;
+cursor:pointer;
+}
+button:hover{opacity:0.9}
+
+.alert{
+padding:15px;
+border-radius:10px;
+text-align:center;
+display:none;
+margin-top:15px;
+font-weight:bold;
+}
+
+.red{background:#e74c3c}
+.green{background:#2ecc71}
+.orange{background:#f39c12}
+
+#loginPage,#dashboard,#callPage,#phishPage{display:none}
+
+.menu button{
+background:#1abc9c;
+margin-bottom:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container" id="registerPage">
+<h2><i class="fa fa-user-plus"></i> Registration</h2>
+<input type="text" id="rname" placeholder="Enter Name">
+<input type="email" id="remail" placeholder="Enter Email">
+<input type="password" id="rpass" placeholder="Enter Password">
+<button onclick="register()">Register</button>
+</div>
+
+<div class="container" id="loginPage">
+<h2><i class="fa fa-right-to-bracket"></i> Login</h2>
+<input type="email" id="lemail" placeholder="Enter Email">
+<input type="password" id="lpass" placeholder="Enter Password">
+<button onclick="login()">Login</button>
+</div>
+
+<div class="container" id="dashboard">
+<h2><i class="fa fa-shield-halved"></i> Security Dashboard</h2>
+<div class="menu">
+<button onclick="showCall()">📞 Call Detection System</button>
+<button onclick="showPhish()">🔗 Phishing Detection System</button>
+</div>
+</div>
+
+<div class="container" id="callPage">
+<h2>📞 Call Detection</h2>
+<input type="text" id="callNumber" placeholder="Enter Call Number">
+<button onclick="detectCall()">Check Call</button>
+<div id="callAlert" class="alert"></div>
+<button onclick="back()">⬅ Back</button>
+</div>
+
+<div class="container" id="phishPage">
+<h2>🔗 Phishing Detection</h2>
+<input type="text" id="url" placeholder="Enter Website URL">
+<button onclick="detectPhish()">Check Website</button>
+<div id="phishAlert" class="alert"></div>
+<button onclick="back()">⬅ Back</button>
+</div>
+
+<script>
+
+let spamNumbers=[
+"1234567890",
+"+919999999999",
+"+918888888888",
+"+917777777777",
+"+911404567896",
+"18001234567",
+"8001234567",
+"+40234567895",
+"+92345678987"
+];
+
+let phishingSites=["fakebank.com","phishingsite.net"];
+
+let savedEmail="", savedPass="";
+
+function register(){
+
+let name = rname.value.trim();
+let email = remail.value.trim();
+let pass = rpass.value.trim();
+
+let namePattern = /^[A-Za-z ]+$/;
+let gmailPattern = /^[a-zA-Z0-9._%+-]+@gmail\.com$/;
+
+if(name=="" || email=="" || pass==""){
+alert("All fields required");
+return;
+}
+
+if(!namePattern.test(name)){
+alert("Username should contain only alphabets");
+return;
+}
+
+if(!gmailPattern.test(email)){
+alert("Enter valid Gmail ID (example@gmail.com)");
+return;
+}
+
+savedEmail=email;
+savedPass=pass;
+
+alert("Registration Successful ✅");
+
+registerPage.style.display="none";
+loginPage.style.display="block";
+}
+
+function login(){
+if(lemail.value===savedEmail && lpass.value===savedPass){
+loginPage.style.display="none";
+dashboard.style.display="block";
+}else{
+alert("Invalid Login Details");
+}
+}
+
+function showCall(){
+dashboard.style.display="none";
+callPage.style.display="block";
+}
+
+function showPhish(){
+dashboard.style.display="none";
+phishPage.style.display="block";
+}
+
+function back(){
+callPage.style.display="none";
+phishPage.style.display="none";
+dashboard.style.display="block";
+}
+
+/* 🔥 UPDATED CALL DETECTION */
+function detectCall(){
+
+callAlert.style.display="block";
+let originalNumber = callNumber.value.trim();
+let number = originalNumber.replace(/\D/g,'');
+
+if(originalNumber==""){
+callAlert.className="alert red";
+callAlert.innerHTML="⚠ Please Enter Mobile Number";
+return;
+}
+
+/* If +91 number */
+if(originalNumber.startsWith("+91")){
+
+    if(spamNumbers.includes(originalNumber)){
+        callAlert.className="alert red";
+        callAlert.innerHTML="🚨 Fake Indian Call";
+        return;
+    }
+
+    let indianNumber = originalNumber.replace("+91","");
+
+    if(indianNumber.length==10 && /^[6-9]\d{9}$/.test(indianNumber)){
+        callAlert.className="alert green";
+        callAlert.innerHTML="✅ Safe Indian Number";
+        return;
+    }else{
+        callAlert.className="alert orange";
+        callAlert.innerHTML="❌ Invalid Indian Number";
+        return;
+    }
+}
+
+/* Other Country */
+if(originalNumber.startsWith("+") && !originalNumber.startsWith("+91")){
+callAlert.className="alert orange";
+callAlert.innerHTML="🌍 Other Country Number";
+return;
+}
+
+/* Spam & Fake */
+if(
+number.length != 10 ||
+spamNumbers.includes(originalNumber) ||
+number.startsWith("140")
+){
+callAlert.className="alert red";
+callAlert.innerHTML="🚨 Fake Call";
+}
+else{
+callAlert.className="alert green";
+callAlert.innerHTML="✅ Safe Call";
+}
+}
+
+/* PHISHING DETECTION */
+function detectPhish(){
+
+phishAlert.style.display="block";
+let userURL = url.value.trim().toLowerCase();
+
+if(userURL==""){
+phishAlert.className="alert red";
+phishAlert.innerHTML="⚠ Please Enter Website URL";
+return;
+}
+
+let urlPattern=/^(https?:\/\/)?(www\.)?[a-z0-9-]+\.[a-z]{2,}(\/.*)?$/;
+
+if(!urlPattern.test(userURL)){
+phishAlert.className="alert orange";
+phishAlert.innerHTML="❌ Invalid Website URL";
+return;
+}
+
+let cleanURL=userURL.replace("https://","")
+.replace("http://","")
+.replace("www.","");
+
+let suspiciousWords=["login","verify","update","secure","bank","account","free","bonus","confirm"];
+
+let isDatabaseMatch=phishingSites.some(site=>cleanURL.includes(site));
+let hasSuspiciousWord=suspiciousWords.some(word=>cleanURL.includes(word));
+let ipPattern=/(\d{1,3}\.){3}\d{1,3}/;
+
+if(isDatabaseMatch || hasSuspiciousWord || ipPattern.test(cleanURL) || cleanURL.includes("@")){
+phishAlert.className="alert red";
+phishAlert.innerHTML="🚨 Phishing Website Detected";
+}
+else{
+phishAlert.className="alert green";
+phishAlert.innerHTML="✅ Safe Website";
+}
+}
+
+</script>
+</body>
+</html>
